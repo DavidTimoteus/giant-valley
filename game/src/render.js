@@ -52,6 +52,10 @@ function drawScene(ctx, st) {
   label(ctx, "SUMMIT GATE", X(SUMMIT.x), Y(SUMMIT.y) - 122, 20, "#ffffff");
   drawBoat(ctx, X(st.boatX), Y(st.boatY), st.riding);
   drawHero(ctx, X(st.px), Y(st.py), st);
+  ctx.fillStyle="rgba(16,70,38,.9)";
+  for(const [fx,fy,fr] of [[30,725,90],[150,735,70],[1180,730,95],[1060,740,65]]){ctx.beginPath();ctx.arc(fx,fy,fr,0,7);ctx.fill();}
+  ctx.fillStyle="#1e7a42";
+  for(const [fx,fy,fr] of [[60,710,55],[1150,712,60]]){ctx.beginPath();ctx.arc(fx,fy,fr,0,7);ctx.fill();}
   drawHUD(ctx, st);
 }
 function drawGiant(ctx, cx, baseY, awake, t) {
@@ -74,7 +78,26 @@ function drawGiant(ctx, cx, baseY, awake, t) {
   ctx.fillStyle = "#7d8796"; ctx.fillRect(cx - 92, baseY - 560 + bob, 184, 34);
   ctx.fillStyle = "#3f8f57";
   for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(cx - 80 + i * 27, baseY - 575 + bob, 20, 0, 7); ctx.fill(); }
+  // stone texture: speckles, moss patches, dark crevices (deterministic)
+  let seed=7; const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+  for(let i=0;i<260;i++){const x=cx-185+rnd()*370,y=baseY-580+rnd()*560;
+    ctx.fillStyle=rnd()>.72?"rgba(63,143,87,.55)":(rnd()>.5?"rgba(255,255,255,.13)":"rgba(30,38,50,.20)");
+    ctx.beginPath();ctx.ellipse(x,y,4+rnd()*16,3+rnd()*9,rnd()*3,0,7);ctx.fill();}
+  ctx.strokeStyle="rgba(35,43,56,.65)";ctx.lineWidth=4;
+  for(const pts of [[[-150,-420],[-90,-350],[-130,-270]],[ [120,-430],[70,-340],[115,-250]],[[-60,-560],[-20,-500],[-55,-455]],[[70,-545],[35,-490],[70,-450]]]){
+    ctx.beginPath();pts.forEach(([dx,dy],i)=>i?ctx.lineTo(cx+dx,baseY+dy+bob):ctx.moveTo(cx+dx,baseY+dy+bob));ctx.stroke();}
+  // moss on shoulders
+  ctx.fillStyle="#2f7d46";
+  for(let i=0;i<16;i++){ctx.beginPath();ctx.ellipse(cx-165+i*22,baseY-432+bob+((i*37)%18),22,11,0,0,7);ctx.fill();}
+  ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(cx,baseY+22,330,48,0,0,7);ctx.fill();
   if (awake) {
+    // glowing cracks heart -> raised arm + torso
+    ctx.shadowColor="#ffd23f";ctx.shadowBlur=18;ctx.strokeStyle="#ffe45e";ctx.lineWidth=6;ctx.lineCap="round";
+    for(const pts of [[[0,-330],[70,-380],[145,-405],[230,-520],[315,-625]],[[0,-330],[-65,-285],[-110,-215]],[[0,-330],[25,-255],[5,-180]],[[0,-330],[-40,-390],[-120,-420]]]){
+      ctx.beginPath();pts.forEach(([dx,dy],i)=>i?ctx.lineTo(cx+dx,baseY+dy+bob):ctx.moveTo(cx+dx,baseY+dy+bob));ctx.stroke();}
+    // light steps up raised arm (route footholds)
+    ctx.fillStyle="#fff3b0";
+    for(let i=0;i<7;i++){const x=cx+205+i*24,y=baseY-500-i*27;ctx.beginPath();ctx.ellipse(x,y,30,9,-.7,0,7);ctx.fill();}
     ctx.shadowColor = "#ffd23f"; ctx.shadowBlur = 34; ctx.fillStyle = "#ffe45e";
     ctx.beginPath(); ctx.arc(cx - 36, baseY - 515 + bob, 13, 0, 7); ctx.arc(cx + 36, baseY - 515 + bob, 13, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(cx, baseY - 330 + bob, 34 + Math.sin(t / 300) * 5, 0, 7); ctx.fill();
@@ -128,18 +151,29 @@ function drawBoat(ctx, x, y, riding) {
   if (!riding) label(ctx, "F: SAIL THE LAKE", x, y + 52, 16, "#ffffff");
 }
 function drawHero(ctx, x, y, st) {
-  ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(x, y + 6, 30, 10, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = "#e63946"; ctx.beginPath(); ctx.moveTo(x, y - 78); ctx.lineTo(x - 30, y); ctx.lineTo(x + 30, y); ctx.fill(); // red cloak
-  ctx.fillStyle = "#ffd9a0"; ctx.beginPath(); ctx.arc(x, y - 88, 19, 0, 7); ctx.fill();
-  ctx.fillStyle = "#ffb703"; ctx.beginPath(); ctx.arc(x, y - 96, 20, Math.PI, 0); ctx.fill(); // hood
-  ctx.strokeStyle = "#6b4423"; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(x + 26, y - 70); ctx.lineTo(x + 40, y + 2); ctx.stroke();
-  ctx.shadowColor = "#ffe45e"; ctx.shadowBlur = 24; ctx.fillStyle = "#ffe45e";
-  ctx.beginPath(); ctx.arc(x + 24, y - 82, 10, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
-  label(ctx, "YOU", x, y + 30, 16, "#ffffff");
+  if (st.awake) { // light tether hero staff -> giant heart (world 1200, ~562 in cover cam handled via offset below)
+    ctx.save(); ctx.strokeStyle="rgba(255,228,94,.9)"; ctx.lineWidth=5; ctx.setLineDash([10,8]);
+    ctx.shadowColor="#ffe45e"; ctx.shadowBlur=16;
+    ctx.beginPath(); ctx.moveTo(x+34,y-118);
+    ctx.quadraticCurveTo(x+190,y-230, x+ (1200-st.px) , y+(560-st.py)); ctx.stroke(); ctx.restore();
+  }
+  ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(x,y+8,46,14,0,0,7);ctx.fill();
+  // flowing cape + scarf
+  ctx.fillStyle="#b91c2e";ctx.beginPath();ctx.moveTo(x-8,y-112);ctx.quadraticCurveTo(x-78,y-55,x-58,y+2);ctx.lineTo(x+42,y+2);ctx.quadraticCurveTo(x+30,y-70,x+14,y-112);ctx.fill();
+  ctx.fillStyle="#e63946";ctx.beginPath();ctx.moveTo(x,y-118);ctx.lineTo(x-42,y+2);ctx.lineTo(x+42,y+2);ctx.fill();
+  ctx.strokeStyle="#ffb703";ctx.lineWidth=13;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(x-6,y-112);ctx.quadraticCurveTo(x-62,y-96,x-84,y-70+Math.sin(st.t/280)*7);ctx.stroke();
+  ctx.fillStyle="#ffd9a0";ctx.beginPath();ctx.arc(x,y-128,27,0,7);ctx.fill();
+  ctx.fillStyle="#ffb703";ctx.beginPath();ctx.arc(x,y-140,28,Math.PI,0);ctx.fill();
+  ctx.fillStyle="#17324a";ctx.beginPath();ctx.arc(x-9,y-126,3.5,0,7);ctx.arc(x+10,y-126,3.5,0,7);ctx.fill();
+  ctx.strokeStyle="#6b4423";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(x+36,y-102);ctx.lineTo(x+54,y+4);ctx.stroke();
+  ctx.shadowColor="#ffe45e";ctx.shadowBlur=30;ctx.fillStyle="#ffe45e";
+  ctx.beginPath();ctx.arc(x+34,y-118,15,0,7);ctx.fill();ctx.shadowBlur=0;
+  label(ctx,"YOU",x,y+30,18,"#ffffff");
 }
 function label(ctx, text, x, y, size, color) {
   ctx.font = `900 ${size}px Arial`; ctx.textAlign = "center";
+  x = Math.max(ctx.measureText(text).width/2 + 8, Math.min(1280 - ctx.measureText(text).width/2 - 8, x));
   ctx.lineWidth = 5; ctx.strokeStyle = "rgba(8,30,45,.85)"; ctx.strokeText(text, x, y);
   ctx.fillStyle = color; ctx.fillText(text, x, y);
 }
@@ -173,9 +207,9 @@ function drawHUD(ctx, st) {
   ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = "#ffffff"; ctx.font = "900 17px Arial"; ctx.textAlign = "center";
   ctx.fillText("VALLEY MAP", mx + mw / 2, my + 20);
-  ctx.fillStyle = "rgba(7,32,52,.78)"; ctx.beginPath(); ctx.roundRect(18, 668, 620, 38, 12); ctx.fill();
-  ctx.fillStyle = "#ffffff"; ctx.font = "700 19px Arial"; ctx.textAlign = "left";
-  ctx.fillText("WASD / ARROWS MOVE   •   E LIGHT SEAL   •   F SAIL   •   SHIFT RUN", 34, 693);
+  ctx.fillStyle = "rgba(7,32,52,.78)"; ctx.beginPath(); ctx.roundRect(18, 688, 430, 26, 10); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.font = "700 14px Arial"; ctx.textAlign = "left";
+  ctx.fillText("WASD MOVE  •  E SEAL  •  F SAIL", 30, 706);
   if (st.won) {
     ctx.fillStyle = "rgba(7,32,52,.72)"; ctx.fillRect(0, 250, 1280, 190);
     label(ctx, "THE GIANT WAKES — SUMMIT REACHED!", 640, 340, 52, "#ffe45e");
