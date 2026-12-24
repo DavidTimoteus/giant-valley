@@ -7,7 +7,7 @@ const st = {
   boatX: DOCK.x, boatY: DOCK.y, riding: false, t: 0, keys: {},
 };
 const shot = params.get("shot");
-if (shot === "cover") { st.seals = [true, true, true]; st.awake = true; st.px = 980; st.py = 900; st.camX = 560; st.camY = 300; }
+if (shot === "cover") { st.seals = [true, true, true]; st.awake = true; st.px = 980; st.py = 900; st.camX = 560; st.camY = 300; st.hideControls = true; }
 if (shot === "seal") { st.seals = [true, false, false]; st.px = 610; st.py = 1245; st.camX = 120; st.camY = 600; }
 if (shot === "sail") { st.seals = [true, true, false]; st.px = 1060; st.py = 1380; st.boatX = 1060; st.boatY = 1395; st.riding = true; st.camX = 300; st.camY = 740; }
 if (shot === "summit") { st.seals = [true, true, true]; st.awake = true; st.won = true; st.px = 940; st.py = 600; st.camX = 560; st.camY = 140; }

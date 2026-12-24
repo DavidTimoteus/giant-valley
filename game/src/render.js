@@ -6,7 +6,7 @@ function drawScene(ctx, st) {
   const camY = st.camY ?? Math.max(0, Math.min(WORLD.h - 720, st.py - 430));
   const X = (x) => x - camX, Y = (y) => y - camY;
   const sky = ctx.createLinearGradient(0, 0, 0, 720);
-  sky.addColorStop(0, "#3a7cc0"); sky.addColorStop(0.5, "#8fcbe9"); sky.addColorStop(1, "#d8f2fb");
+  sky.addColorStop(0, "#2e6dab"); sky.addColorStop(0.5, "#7fb9dd"); sky.addColorStop(1, "#cfeaf6");
   ctx.fillStyle = sky; ctx.fillRect(0, 0, 1280, 720);
   const sun = ctx.createRadialGradient(1120, 92, 8, 1120, 92, 150);
   sun.addColorStop(0, "rgba(255,243,176,.95)"); sun.addColorStop(0.35, "rgba(255,243,176,.45)"); sun.addColorStop(1, "rgba(255,243,176,0)");
@@ -17,7 +17,7 @@ function drawScene(ctx, st) {
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.arc(cx + r, cy + 5, r * .65, 0, 7); ctx.fill();
   }
   // distant peaks, two hazy layers with a lit right face (kept quiet behind the giant)
-  for (const [par, base, hgt, dark, light] of [[.14, 445, 235, "#93b2cb", "#b3cbdf"], [.26, 455, 262, "#6686a5", "#86a6c0"]]) {
+  for (const [par, base, hgt, dark, light] of [[.14, 445, 235, "#a9c3d8", "#c2d6e6"], [.26, 455, 262, "#84a3bc", "#a3bccd"]]) {
     for (let i = 0; i < 7; i++) {
       const bx = i * 225 - (camX * par % 225), top = base - hgt + (i % 3) * 38;
       ctx.fillStyle = dark;
@@ -30,7 +30,7 @@ function drawScene(ctx, st) {
   }
   // valley floor + mid hills the giant stands behind
   const gnd = ctx.createLinearGradient(0, 400, 0, 720);
-  gnd.addColorStop(0, "#74bd72"); gnd.addColorStop(1, "#2f7d46");
+  gnd.addColorStop(0, "#67ad66"); gnd.addColorStop(1, "#276b3c");
   ctx.fillStyle = gnd; ctx.fillRect(0, 415, 1280, 305);
   ctx.fillStyle = "#4d8f5c";
   for (const [hx, hr] of [[120, 300], [560, 360], [1040, 340], [1400, 300]]) {
@@ -91,11 +91,11 @@ function drawGiant(ctx, cx, baseY, awake, t) {
   const onScreen = baseY > 190 && baseY < 800;
   ctx.save(); ctx.translate(cx, baseY); ctx.scale(0.66, 0.66); ctx.translate(-cx, -baseY);
   const bob = awake ? Math.sin(t / 600) * 5 : 0;
-  const SH = "#424c5a", MD = "#6e7a8a", LT = "#9aa6b5", HI = "#c3ccd6", RIM = "rgba(246,220,170,.9)", OUT = "rgba(26,34,46,.6)";
+  const SH = "#303b49", MD = "#5d6b7c", LT = "#b4c0cd", HI = "#d6dee7", RIM = "rgba(255,230,175,1)", OUT = "rgba(13,21,32,.88)";
   const poly = (pts, fill, stroke) => {
     ctx.beginPath(); pts.forEach(([dx, dy], i) => i ? ctx.lineTo(cx + dx, baseY + dy) : ctx.moveTo(cx + dx, baseY + dy));
     ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
-    if (stroke) { ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke(); }
+    if (stroke) { ctx.strokeStyle = OUT; ctx.lineWidth = 5.5; ctx.stroke(); }
   };
   const line = (pts, style, w) => {
     ctx.beginPath(); pts.forEach(([dx, dy], i) => i ? ctx.lineTo(cx + dx, baseY + dy) : ctx.moveTo(cx + dx, baseY + dy));
@@ -111,7 +111,7 @@ function drawGiant(ctx, cx, baseY, awake, t) {
   };
   const boulder = (x, y, r, base, shadow) => {
     ctx.fillStyle = base; ctx.beginPath(); ctx.arc(cx + x, baseY + y, r, 0, 7); ctx.fill();
-    ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 5.5; ctx.stroke();
     ctx.fillStyle = shadow; ctx.beginPath(); ctx.arc(cx + x, baseY + y, r, Math.PI * .55, Math.PI * 1.25); ctx.lineTo(cx + x, baseY + y); ctx.fill();
     ctx.strokeStyle = RIM; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx + x, baseY + y, r - 3, -1.15, .25); ctx.stroke();
   };
@@ -237,55 +237,58 @@ function drawGiant(ctx, cx, baseY, awake, t) {
   }
   ctx.restore();
 }
-// Route hardware that touches the giant: scaffold bolted to the torso, a ladder
-// to the shoulder, decks strut-braced onto the raised arm, rope rails, and a
-// plank bridge from the fist toward the Summit Gate. Nothing floats.
+// Route hardware that touches the giant: a slim pale scaffold against the leg,
+// then light stone steps seated directly on the raised arm, their glowing gold
+// edge continuing the heart vein to the fist and the Summit Gate. Nothing floats.
 function drawArmRoute(ctx, cx, baseY, bob, line) {
-  const WOOD = "#7a4f2c", WOOD_L = "#a9744a", ROPE = "rgba(240,225,190,.9)";
+  const WOOD = "#b9834f", WOOD_L = "#d3a468", ROPE = "rgba(240,225,190,.85)";
+  const STONE = "#c9d3de", STONE_D = "#7e8b9b", GOLD = "#ffe45e";
   const rect = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(cx + x, baseY + y, w, h); };
-  // scaffold against the right leg/torso, beams running into the stone
-  for (const px of [152, 234]) rect(px, -318, 10, 322, WOOD);
-  for (const dy of [-108, -212, -318]) {
-    rect(138, dy, 124, 12, WOOD_L); rect(96, dy + 3, 46, 8, WOOD);
-    line([[152, dy + 12], [234, dy + 104]], "rgba(122,79,44,.75)", 6); line([[234, dy + 12], [152, dy + 104]], "rgba(122,79,44,.75)", 6);
+  // slim scaffold, tucked against the right leg/torso, beams into the stone
+  for (const px of [170, 222]) rect(px, -312, 7, 316, WOOD);
+  for (const dy of [-104, -208, -312]) {
+    rect(162, dy, 76, 9, WOOD_L); rect(112, dy + 2, 54, 6, WOOD);
+    line([[174, dy + 9], [222, dy + 100]], "rgba(185,131,79,.55)", 4);
   }
-  for (let i = 0; i < 9; i++) rect(160, -300 + i * 34, 34, 6, WOOD_L); // ladder rungs
-  line([[162, -312], [162, -6]], WOOD, 7); line([[192, -312], [192, -6]], WOOD, 7);
-  // ladder from scaffold top landing up the shoulder to the first arm deck
-  line([[196, -318], [188, -462 + bob]], WOOD, 8); line([[228, -318], [224, -462 + bob]], WOOD, 8);
-  for (let i = 0; i < 5; i++) { const y = -342 - i * 27; line([[194 - i, y], [227 - i, y]], WOOD_L, 6); }
-  line([[192, -392], [140, -392 + bob]], WOOD, 8); // bracket into shoulder stone
-  // decks on the arm: each braced by two struts landing on the arm itself
-  const decks = [[208, -478], [258, -524], [308, -574], [348, -618]];
-  const anchors = [[196, -428], [250, -472], [300, -522], [342, -568]];
-  decks.forEach(([dx, dy], i) => {
-    const [ax, ay] = anchors[i];
-    line([[dx - 38, dy + 10 + bob], [ax - 14, ay + bob]], WOOD, 9);
-    line([[dx + 38, dy + 10 + bob], [ax + 16, ay + bob]], WOOD, 9);
-    rect(dx - 40, dy + bob, 80, 11, WOOD_L);
-    rect(dx - 40, dy + 11 + bob, 80, 6, WOOD);
-    for (let p = 0; p < 4; p++) rect(dx - 42 + p * 23, dy + bob, 3, 11, "rgba(90,58,32,.6)");
-    rect(dx + 38, dy - 38 + bob, 7, 38, WOOD); // rail post, outer edge
-    rect(dx - 45, dy - 30 + bob, 7, 30, WOOD);
+  for (let i = 0; i < 9; i++) rect(178, -296 + i * 33, 26, 5, WOOD_L); // ladder rungs
+  line([[180, -306], [180, -6]], WOOD, 5); line([[202, -306], [202, -6]], WOOD, 5);
+  // slim ladder from scaffold top up the shoulder to the first arm step
+  line([[196, -312], [190, -440 + bob]], WOOD, 6); line([[220, -312], [218, -440 + bob]], WOOD, 6);
+  for (let i = 0; i < 5; i++) { const y = -336 - i * 25; line([[195 - i, y], [219 - i, y]], WOOD_L, 5); }
+  line([[194, -384], [142, -384 + bob]], WOOD, 6); // bracket into shoulder stone
+  // stone steps seated on the arm itself, following the light vein
+  const steps = [[214, -452], [254, -488], [294, -524], [330, -564], [360, -602]];
+  ctx.save(); ctx.shadowColor = GOLD; ctx.shadowBlur = 12;
+  line(steps.map(([x, y]) => [x, y - 6 + bob]), GOLD, 5); ctx.restore();
+  steps.forEach(([dx, dy]) => {
+    line([[dx - 16, dy + 8 + bob], [dx - 8, dy + 30 + bob]], STONE_D, 8); // short strut into arm
+    line([[dx + 16, dy + 8 + bob], [dx + 8, dy + 30 + bob]], STONE_D, 8);
+    ctx.save(); ctx.translate(cx + dx, baseY + dy + bob); ctx.rotate(-.62);
+    ctx.fillStyle = STONE_D; ctx.fillRect(-30, 2, 60, 9);
+    ctx.fillStyle = STONE; ctx.fillRect(-30, -6, 60, 9);
+    ctx.fillStyle = GOLD; ctx.fillRect(-30, -9, 60, 4);
+    ctx.restore();
+    rect(dx + 27, dy - 34 + bob, 5, 30, WOOD); // small rail post, outer edge
   });
-  // sagging rope rails deck to deck
-  ctx.strokeStyle = ROPE; ctx.lineWidth = 4; ctx.lineCap = "round";
-  for (let i = 0; i < decks.length - 1; i++) {
-    const [x1, y1] = decks[i], [x2, y2] = decks[i + 1];
-    ctx.beginPath(); ctx.moveTo(cx + x1 + 41, baseY + y1 - 36 + bob);
-    ctx.quadraticCurveTo(cx + (x1 + x2) / 2 + 30, baseY + (y1 + y2) / 2 - 22 + bob, cx + x2 - 41, baseY + y2 - 28 + bob); ctx.stroke();
+  // sagging rope rail step to step
+  ctx.strokeStyle = ROPE; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+  for (let i = 0; i < steps.length - 1; i++) {
+    const [x1, y1] = steps[i], [x2, y2] = steps[i + 1];
+    ctx.beginPath(); ctx.moveTo(cx + x1 + 29, baseY + y1 - 32 + bob);
+    ctx.quadraticCurveTo(cx + (x1 + x2) / 2 + 24, baseY + (y1 + y2) / 2 - 20 + bob, cx + x2 + 29, baseY + y2 - 32 + bob); ctx.stroke();
   }
-  // plank bridge fist -> Summit Gate, strut down to the fist
-  line([[372, -640 + bob], [392, -606 + bob]], WOOD, 9);
+  // pale stone bridge fist -> Summit Gate, strut down to the fist
+  line([[372, -638 + bob], [392, -606 + bob]], STONE_D, 8);
   for (let i = 0; i < 4; i++) {
-    const x = 356 + i * 24, y = -636 - i * 15;
+    const x = 358 + i * 23, y = -634 - i * 15;
     ctx.save(); ctx.translate(cx + x, baseY + y + bob); ctx.rotate(-.55);
-    ctx.fillStyle = WOOD_L; ctx.fillRect(-13, -5, 26, 10); ctx.restore();
+    ctx.fillStyle = STONE; ctx.fillRect(-12, -5, 24, 9);
+    ctx.fillStyle = GOLD; ctx.fillRect(-12, -8, 24, 3); ctx.restore();
   }
-  ctx.strokeStyle = ROPE; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(cx + 392, baseY - 656 + bob);
-  ctx.quadraticCurveTo(cx + 424, baseY - 668 + bob, cx + 452, baseY - 700 + bob); ctx.stroke();
-  rect(446, -706 + bob, 7, 34, WOOD);
+  ctx.strokeStyle = ROPE; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(cx + 392, baseY - 652 + bob);
+  ctx.quadraticCurveTo(cx + 422, baseY - 664 + bob, cx + 450, baseY - 696 + bob); ctx.stroke();
+  rect(445, -702 + bob, 6, 30, WOOD);
 }
 function drawLandmarks(ctx, X, Y, t) {
   for (const lm of LANDMARKS) {
@@ -318,7 +321,10 @@ function drawLandmarks(ctx, X, Y, t) {
       ctx.fillStyle = "#1e7a42"; ctx.beginPath(); ctx.arc(x - 45, y - 30, 55, 0, 7); ctx.arc(x + 50, y - 35, 58, 0, 7); ctx.fill();
       ctx.fillStyle = "#2f9455"; ctx.beginPath(); ctx.arc(x + 26, y - 78, 40, 0, 7); ctx.fill();
     }
-    if (lm.kind !== "lake" && x > 100 && x < 1180 && y + 48 > 132 && y + 48 < 700) label(ctx, lm.name.toUpperCase(), x, y + 48, 17, "#ffffff");
+    if (lm.kind === "forest" || lm.kind === "tower") {
+      // small whole label even when the landmark is cropped by the frame edge
+      if (y + 48 > 132 && y + 48 < 700) smallLabel(ctx, lm.name.toUpperCase(), x, Math.min(y + 48, 558));
+    } else if (lm.kind !== "lake" && x > 100 && x < 1180 && y + 48 > 132 && y + 48 < 700) label(ctx, lm.name.toUpperCase(), x, y + 48, 17, "#ffffff");
   }
 }
 function drawSeal(ctx, x, y, seal, lit, t) {
@@ -352,8 +358,10 @@ function drawHero(ctx, x, y, st) {
   ctx.save(); ctx.translate(x, y); ctx.scale(0.8, 0.8); ctx.translate(-x, -y);
   ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(x, y + 8, 46, 14, 0, 0, 7); ctx.fill();
   // flowing cape + scarf: the red accent against the grey giant
-  ctx.fillStyle = "#b91c2e"; ctx.beginPath(); ctx.moveTo(x - 8, y - 112); ctx.quadraticCurveTo(x - 78, y - 55, x - 58, y + 2); ctx.lineTo(x + 42, y + 2); ctx.quadraticCurveTo(x + 30, y - 70, x + 14, y - 112); ctx.fill();
-  ctx.fillStyle = "#e63946"; ctx.beginPath(); ctx.moveTo(x, y - 118); ctx.lineTo(x - 42, y + 2); ctx.lineTo(x + 42, y + 2); ctx.fill();
+  ctx.fillStyle = "#a4133c"; ctx.beginPath(); ctx.moveTo(x - 8, y - 112); ctx.quadraticCurveTo(x - 78, y - 55, x - 58, y + 2); ctx.lineTo(x + 42, y + 2); ctx.quadraticCurveTo(x + 30, y - 70, x + 14, y - 112); ctx.fill();
+  ctx.fillStyle = "#f7253f"; ctx.beginPath(); ctx.moveTo(x, y - 118); ctx.lineTo(x - 46, y + 2); ctx.lineTo(x + 46, y + 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#6d071a"; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x - 42, y - 2); ctx.lineTo(x + 42, y - 2); ctx.stroke();
   ctx.strokeStyle = "#ffb703"; ctx.lineWidth = 13; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(x - 6, y - 112); ctx.quadraticCurveTo(x - 62, y - 96, x - 84, y - 70 + Math.sin(st.t / 280) * 7); ctx.stroke();
   ctx.fillStyle = "#ffd9a0"; ctx.beginPath(); ctx.arc(x, y - 128, 27, 0, 7); ctx.fill();
@@ -364,6 +372,13 @@ function drawHero(ctx, x, y, st) {
   ctx.beginPath(); ctx.arc(x + 34, y - 118, 15, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
   ctx.restore();
   label(ctx, "YOU", x, y + 30, 18, "#ffffff");
+}
+function smallLabel(ctx, text, x, y) {
+  ctx.font = "900 13px Arial"; ctx.textAlign = "center";
+  const w = ctx.measureText(text).width + 18;
+  x = Math.max(w / 2 + 6, Math.min(1280 - w / 2 - 6, x));
+  ctx.fillStyle = "rgba(7,32,52,.82)"; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 16, w, 22, 8); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.fillText(text, x, y);
 }
 function label(ctx, text, x, y, size, color) {
   ctx.font = `900 ${size}px Arial`; ctx.textAlign = "center";
@@ -401,9 +416,11 @@ function drawHUD(ctx, st) {
   ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = "#ffffff"; ctx.font = "900 17px Arial"; ctx.textAlign = "center";
   ctx.fillText("VALLEY MAP", mx + mw / 2, my + 20);
-  ctx.fillStyle = "rgba(7,32,52,.78)"; ctx.beginPath(); ctx.roundRect(18, 688, 430, 26, 10); ctx.fill();
-  ctx.fillStyle = "#ffffff"; ctx.font = "700 14px Arial"; ctx.textAlign = "left";
-  ctx.fillText("WASD MOVE  •  E SEAL  •  F SAIL", 30, 706);
+  if (!st.hideControls) {
+    ctx.fillStyle = "rgba(7,32,52,.78)"; ctx.beginPath(); ctx.roundRect(18, 688, 430, 26, 10); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 14px Arial"; ctx.textAlign = "left";
+    ctx.fillText("WASD MOVE  •  E SEAL  •  F SAIL", 30, 706);
+  }
   if (st.won) {
     ctx.fillStyle = "rgba(7,32,52,.78)"; ctx.fillRect(0, 574, 1280, 146);
     label(ctx, "THE GIANT WAKES — SUMMIT REACHED!", 640, 636, 50, "#ffe45e");
