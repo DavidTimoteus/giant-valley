@@ -203,9 +203,8 @@ function drawGiant(ctx, cx, baseY, awake, t) {
       }
       ctx.restore();
     };
-    vein([[0, -332 + bob], [62, -366 + bob], [128, -396 + bob], [176, -414 + bob], [232, -458 + bob], [296, -512 + bob], [348, -568 + bob], [386, -614 + bob]], 8, 1);
-    vein([[0, -332 + bob], [-30, -392 + bob], [-34, -452 + bob], [-8, -492 + bob], [26, -512 + bob]], 4.5, .95);
-    vein([[0, -332 + bob], [-66, -304 + bob], [-104, -262 + bob]], 4, .65);
+    vein([[0, -332 + bob], [70, -372 + bob], [140, -402 + bob], [190, -420 + bob], [252, -472 + bob], [312, -532 + bob], [386, -614 + bob]], 6, 1);
+    vein([[0, -332 + bob], [-16, -404 + bob], [-14, -468 + bob], [10, -508 + bob]], 4, .9);
     // heart core in a dark socket so it reads at thumbnail size
     ctx.fillStyle = "#2c3542"; ctx.beginPath(); ctx.arc(cx, baseY - 332 + bob, 42, 0, 7); ctx.fill();
     ctx.save(); ctx.shadowColor = "#ffd23f"; ctx.shadowBlur = 36; ctx.fillStyle = "#ffe45e";
@@ -244,18 +243,27 @@ function drawArmRoute(ctx, cx, baseY, bob, line) {
   const WOOD = "#b9834f", WOOD_L = "#d3a468", ROPE = "rgba(240,225,190,.85)";
   const STONE = "#c9d3de", STONE_D = "#7e8b9b", GOLD = "#ffe45e";
   const rect = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(cx + x, baseY + y, w, h); };
-  // slim scaffold, tucked against the right leg/torso, beams into the stone
-  for (const px of [170, 222]) rect(px, -312, 7, 316, WOOD);
-  for (const dy of [-104, -208, -312]) {
-    rect(162, dy, 76, 9, WOOD_L); rect(112, dy + 2, 54, 6, WOOD);
-    line([[174, dy + 9], [222, dy + 100]], "rgba(185,131,79,.55)", 4);
+  // thick stone stair climbing the right leg to the shoulder: solid pale
+  // treads with a gold nosing, seated into the stone, no thin scaffold lines
+  line([[168, -6], [140, -330]], STONE_D, 34); // solid stringer into the leg
+  line([[232, -6], [204, -330]], STONE_D, 22);
+  for (let i = 0; i < 8; i++) {
+    const sx = 196 - i * 4, sy = -18 - i * 40;
+    rect(sx - 34, sy, 76, 15, STONE_D);
+    rect(sx - 34, sy - 8, 76, 10, STONE);
+    rect(sx - 34, sy - 11, 76, 4, GOLD);
+    rect(sx - 58, sy - 2, 26, 10, STONE_D); // corbel into the leg
   }
-  for (let i = 0; i < 9; i++) rect(178, -296 + i * 33, 26, 5, WOOD_L); // ladder rungs
-  line([[180, -306], [180, -6]], WOOD, 5); line([[202, -306], [202, -6]], WOOD, 5);
-  // slim ladder from scaffold top up the shoulder to the first arm step
-  line([[196, -312], [190, -440 + bob]], WOOD, 6); line([[220, -312], [218, -440 + bob]], WOOD, 6);
-  for (let i = 0; i < 5; i++) { const y = -336 - i * 25; line([[195 - i, y], [219 - i, y]], WOOD_L, 5); }
-  line([[194, -384], [142, -384 + bob]], WOOD, 6); // bracket into shoulder stone
+  line([[238, -30], [206, -330]], ROPE, 4); // one hand rope, outer edge
+  for (let i = 0; i < 4; i++) rect(226 - i * 8, -96 - i * 80, 6, 34, WOOD);
+  // broad stone steps shoulder -> first arm step
+  for (let i = 0; i < 3; i++) {
+    const sx = 188 + i * 10, sy = -348 - i * 36 + bob;
+    rect(sx - 32, sy, 72, 14, STONE_D);
+    rect(sx - 32, sy - 8, 72, 10, STONE);
+    rect(sx - 32, sy - 11, 72, 4, GOLD);
+    rect(sx - 54, sy - 2, 24, 9, STONE_D);
+  }
   // stone steps seated on the arm itself, following the light vein
   const steps = [[214, -452], [254, -488], [294, -524], [330, -564], [360, -602]];
   ctx.save(); ctx.shadowColor = GOLD; ctx.shadowBlur = 12;
@@ -387,13 +395,15 @@ function label(ctx, text, x, y, size, color) {
   ctx.fillStyle = color; ctx.fillText(text, x, y);
 }
 function drawHUD(ctx, st) {
-  ctx.fillStyle = "rgba(7,32,52,.82)"; ctx.beginPath(); ctx.roundRect(18, 16, 560, 104, 16); ctx.fill();
-  ctx.fillStyle = "#ffe45e"; ctx.font = "900 34px Arial"; ctx.textAlign = "left";
-  ctx.fillText("GIANT VALLEY", 38, 56);
-  ctx.fillStyle = "#ffffff"; ctx.font = "700 21px Arial";
   const task = st.won ? "TASK COMPLETE: THE SUMMIT IS YOURS!"
     : st.awake ? "TASK: CLIMB THE OPEN ROUTE TO THE SUMMIT GATE"
     : `TASK: LIGHT 3 SEALS TO WAKE THE GIANT  (${st.seals.filter(Boolean).length}/3)`;
+  let taskSize = 21; ctx.font = `700 ${taskSize}px Arial`;
+  while (ctx.measureText(task).width > 516 && taskSize > 13) { taskSize--; ctx.font = `700 ${taskSize}px Arial`; }
+  ctx.fillStyle = "rgba(7,32,52,.82)"; ctx.beginPath(); ctx.roundRect(18, 16, 560, 104, 16); ctx.fill();
+  ctx.fillStyle = "#ffe45e"; ctx.font = "900 34px Arial"; ctx.textAlign = "left";
+  ctx.fillText("GIANT VALLEY", 38, 56);
+  ctx.fillStyle = "#ffffff"; ctx.font = `700 ${taskSize}px Arial`;
   ctx.fillText(task, 38, 92);
   SEALS.forEach((s, i) => {
     ctx.fillStyle = st.seals[i] ? s.color : "rgba(255,255,255,.25)";

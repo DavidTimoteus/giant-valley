@@ -9,8 +9,8 @@ const LANDMARKS = [
   { x: 300, y: 1050, name: "Sunfall Falls", kind: "falls" },
   { x: 2050, y: 1000, name: "Broken Crown Ruins", kind: "ruins" },
   { x: 1200, y: 1420, name: "Mirror Lake", kind: "lake" },
-  { x: 650, y: 700, name: "Pinewatch Forest", kind: "forest" },
-  { x: 1800, y: 650, name: "Ember Watchtower", kind: "tower" },
+  { x: 735, y: 700, name: "Pinewatch Forest", kind: "forest" },
+  { x: 1715, y: 815, name: "Ember Watchtower", kind: "tower" },
 ];
 const ROUTE = [
   [1200, 1480], [1200, 1320], [900, 1100], [420, 1180],
