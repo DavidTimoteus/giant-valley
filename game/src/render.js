@@ -486,7 +486,6 @@ function coverScene(ctx, st) {
   // centre-valley landmark cluster in the gap between hand and face
   ctx.fillStyle = "#101830";
   for (const [rx, rh] of [[700, 58], [736, 88], [772, 48]]) ctx.fillRect(rx, 640 - rh, 24, rh);
-  ctx.fillRect(690, 544, 118, 13);
   ctx.beginPath(); ctx.moveTo(852, 648); ctx.lineTo(862, 556); ctx.lineTo(894, 556); ctx.lineTo(904, 648); ctx.fill();
   ctx.beginPath(); ctx.moveTo(846, 560); ctx.lineTo(878, 512); ctx.lineTo(910, 560); ctx.fill();
   glow(ctx, 878, 588, 24, "rgba(255,190,80,.8)");
