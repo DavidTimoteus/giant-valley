@@ -285,10 +285,10 @@ function coverScene(ctx, st) {
   ranges(ctx, 566, "rgba(58,38,84,.8)", 23, 170);
   hills(ctx, 540, ["#2c2a52", "#1f2447", "#161c38"], 7);
   // river catching the sunset, winding through the valley floor
-  ctx.strokeStyle = "rgba(255,166,88,.5)"; ctx.lineWidth = 15; ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(255,166,88,.16)"; ctx.lineWidth = 9; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(120, 720); ctx.bezierCurveTo(330, 640, 520, 676, 760, 626);
   ctx.bezierCurveTo(960, 584, 1120, 622, 1290, 590); ctx.stroke();
-  ctx.strokeStyle = "rgba(255,220,170,.75)"; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = "rgba(255,220,170,.26)"; ctx.lineWidth = 2.5; ctx.stroke();
   pineField(ctx, 560, 700, 90, "#10162e", 31, 54);
   // distant landmarks as silhouettes, no labels explaining them
   ctx.fillStyle = "#141a36"; // falls cliff, left
@@ -315,7 +315,10 @@ function coverScene(ctx, st) {
   hero(ctx, g.palm[0] - 10, g.palm[1] + 6, .8, st.t);
   // summit gate on the peak beyond the hand, route lights palm -> gate
   ctx.fillStyle = "#141a36";
-  ctx.beginPath(); ctx.moveTo(1078, 720); ctx.lineTo(1186, 196); ctx.lineTo(1280, 330); ctx.lineTo(1280, 720); ctx.fill();
+  // flat summit plateau so both gate pillars stand on the peak, not in air
+  ctx.beginPath(); ctx.moveTo(1062, 720); ctx.lineTo(1138, 196); ctx.lineTo(1234, 196);
+  ctx.lineTo(1280, 300); ctx.lineTo(1280, 720); ctx.fill();
+  ctx.fillStyle = "#1d2447"; ctx.fillRect(1138, 196, 96, 12);
   glow(ctx, 1186, 150, 66, "rgba(255,190,80,.55)");
   ctx.strokeStyle = "#ffb703"; ctx.lineWidth = 7; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(1152, 196); ctx.lineTo(1152, 128); ctx.moveTo(1220, 196); ctx.lineTo(1220, 128);
@@ -418,7 +421,9 @@ function summitScene(ctx, st) {
   const g = giant(ctx, 330, 880, 1.28, true, st.t);
   // summit gate on its peak, right, hero arriving through it
   ctx.fillStyle = "#141a36";
-  ctx.beginPath(); ctx.moveTo(806, 720); ctx.lineTo(968, 330); ctx.lineTo(1130, 720); ctx.fill();
+  // flat summit plateau under both gate pillars and the hero's feet
+  ctx.beginPath(); ctx.moveTo(806, 720); ctx.lineTo(862, 372); ctx.lineTo(1074, 372); ctx.lineTo(1130, 720); ctx.fill();
+  ctx.fillStyle = "#1d2447"; ctx.fillRect(862, 372, 212, 14);
   pineField(ctx, 600, 716, 30, "#0e1430", 97, 60);
   glow(ctx, 968, 292, 110, "rgba(255,190,80,.6)");
   ctx.strokeStyle = "#ffb703"; ctx.lineWidth = 11; ctx.lineCap = "round";
