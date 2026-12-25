@@ -152,12 +152,12 @@ function hero(ctx, x, y, s, t) {
 // left, right arm raised diagonally; returns palm + heart + eye anchor points.
 function giant(ctx, cx, baseY, s, awake, t) {
   ctx.save(); ctx.translate(cx, baseY); ctx.scale(s, s);
-  const DARK = "#241d38", MID = "#372b4e", LIT = "#55406e";
+  const DARK = "#16203c", MID = "#2e3c60", LIT = "#51648f";
   const bob = awake ? Math.sin(t / 900) * 3 : 0;
   // far arm, hanging, darkest, in front-left foreground
-  limb(ctx, [-118, -392 + bob], [-196, -238 + bob], 46, 36, "#1b1530", false);
-  limb(ctx, [-196, -238 + bob], [-168, -96 + bob], 36, 30, "#1e1834", false);
-  smoothPoly(ctx, [[-206, -118 + bob], [-140, -122 + bob], [-128, -52 + bob], [-164, -22 + bob], [-204, -48 + bob]], "#1e1834");
+  limb(ctx, [-118, -392 + bob], [-196, -238 + bob], 46, 36, "#101830", false);
+  limb(ctx, [-196, -238 + bob], [-168, -96 + bob], 36, 30, "#131c38", false);
+  smoothPoly(ctx, [[-206, -118 + bob], [-140, -122 + bob], [-128, -52 + bob], [-164, -22 + bob], [-204, -48 + bob]], "#131c38");
   // legs disappearing into the hill
   smoothPoly(ctx, [[-128, -210], [-30, -216], [-44, 30], [-140, 30]], DARK);
   smoothPoly(ctx, [[34, -216], [138, -208], [162, 30], [52, 30]], MID);
@@ -182,7 +182,7 @@ function giant(ctx, cx, baseY, s, awake, t) {
     [66, -452 + bob], [16, -428 + bob], [-34, -438 + bob], [-52, -476 + bob],
     [-84, -492 + bob], [-66, -512 + bob]];
   smoothPoly(ctx, head, MID);
-  smoothPoly(ctx, [[58, -566 + bob], [84, -512 + bob], [66, -452 + bob], [16, -428 + bob], [30, -500 + bob]], "#46365e");
+  smoothPoly(ctx, [[58, -566 + bob], [84, -512 + bob], [66, -452 + bob], [16, -428 + bob], [30, -500 + bob]], "#42537c");
   ctx.strokeStyle = "rgba(255,166,88,.65)"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(58, -566 + bob); ctx.quadraticCurveTo(84, -512 + bob, 66, -452 + bob); ctx.stroke();
   // moss + pines living on shoulder and crown: scale cue
@@ -201,7 +201,7 @@ function giant(ctx, cx, baseY, s, awake, t) {
     ctx.fillStyle = rnd() > .82 ? "rgba(255,166,88,.08)" : (rnd() > .5 ? "rgba(255,235,210,.045)" : "rgba(8,4,24,.12)");
     ctx.beginPath(); ctx.ellipse(x, y, rr(2, 8), rr(1, 4), rr(0, 3), 0, 7); ctx.fill();
   }
-  for (let i = 0; i < 26; i++) brush(ctx, rr(-150, 160), rr(-560, -210) + bob, rr(24, 80), rr(3, 8), rnd() > .5 ? "#6b4f86" : "#1a1430", .22);
+  for (let i = 0; i < 26; i++) brush(ctx, rr(-150, 160), rr(-560, -210) + bob, rr(24, 80), rr(3, 8), rnd() > .5 ? "#7186b0" : "#0d1528", .22);
   ctx.restore();
   if (awake) {
     // two directed light veins only: heart -> raised arm, heart -> eye
@@ -246,14 +246,26 @@ function hud(ctx, st, task) {
 function miniMap(ctx, st, big) {
   const mw = big ? 272 : 188, mh = big ? 190 : 132, mx = 1280 - mw - 28, my = 720 - mh - 28;
   ctx.save();
-  ctx.fillStyle = "rgba(38,26,48,.72)"; ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 12); ctx.fill();
-  ctx.strokeStyle = "rgba(255,200,130,.5)"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = "rgba(16,22,44,.78)"; ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 14); ctx.fill();
+  ctx.strokeStyle = "rgba(255,200,130,.65)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = "rgba(255,220,170,.22)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(mx + 6, my + 6, mw - 12, mh - 12, 10); ctx.stroke();
+  // terrain masses so it reads as a carved valley, not a diagram
+  ctx.fillStyle = "rgba(90,110,160,.28)";
+  for (const [tx, ty, tr] of [[.22,.34,26],[.5,.26,34],[.8,.4,28],[.38,.62,22],[.68,.7,24]]) {
+    ctx.beginPath(); ctx.ellipse(mx + mw*tx, my + mh*ty, tr*(mw/272), tr*.42*(mh/190), -.3, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(46,90,70,.4)";
+  for (const [tx, ty, tr] of [[.3,.55,20],[.62,.48,17],[.85,.66,15]]) {
+    ctx.beginPath(); ctx.ellipse(mx + mw*tx, my + mh*ty, tr*(mw/272), tr*.45*(mh/190), .2, 0, 7); ctx.fill();
+  }
   const px = (x) => mx + 14 + (x / WORLD.w) * (mw - 28);
   const py = (y) => my + 26 + (y / WORLD.h) * (mh - 40);
   ctx.fillStyle = "rgba(84,140,190,.75)"; ctx.beginPath();
   ctx.ellipse(px(1200), py(1440), 34, 9, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = "rgba(255,220,150,.9)"; ctx.lineWidth = 2.4; ctx.lineJoin = "round";
-  ctx.beginPath(); ROUTE.forEach(([x, y], i) => i ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y))); ctx.stroke();
+  ctx.save(); ctx.shadowColor = "#ffb703"; ctx.shadowBlur = 7;
+  ctx.strokeStyle = "rgba(255,224,160,.98)"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+  ctx.beginPath(); ROUTE.forEach(([x, y], i) => i ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y))); ctx.stroke(); ctx.restore();
   for (const lm of LANDMARKS) { ctx.fillStyle = "#f7e3c3"; ctx.beginPath(); ctx.arc(px(lm.x), py(lm.y), 3, 0, 7); ctx.fill(); }
   SEALS.forEach((s, i) => { ctx.fillStyle = st.seals[i] ? s.color : "rgba(255,240,220,.4)"; ctx.beginPath(); ctx.arc(px(s.x), py(s.y), 4.4, 0, 7); ctx.fill(); });
   ctx.fillStyle = "#8d7bb5"; ctx.beginPath(); ctx.arc(px(1200), py(430), 7, 0, 7); ctx.fill();
@@ -541,6 +553,14 @@ function coverScene(ctx, st) {
   hero(ctx, hand.tip[0] - 6, hand.tip[1] + 2, .8, st.t);
   debris(ctx, 909, 42);
   pine(ctx, 18, 740, 330, "#070d20"); pine(ctx, 1266, 742, 250, "#070d20");
+  // contrast pass only: deepen corners/valley, warm pool on hero + eye line
+  const cg2 = ctx.createLinearGradient(0, 380, 0, 720);
+  cg2.addColorStop(0, "rgba(6,8,26,0)"); cg2.addColorStop(1, "rgba(6,8,26,.42)");
+  ctx.fillStyle = cg2; ctx.fillRect(0, 380, 1280, 340);
+  const cg3 = ctx.createLinearGradient(0, 0, 520, 0);
+  cg3.addColorStop(0, "rgba(6,8,26,.34)"); cg3.addColorStop(1, "rgba(6,8,26,0)");
+  ctx.fillStyle = cg3; ctx.fillRect(0, 0, 520, 720);
+  glow(ctx, hand.tip[0], hand.tip[1] - 60, 150, "rgba(255,170,90,.28)");
   hud(ctx, st, "Wake the giant. Cross the valley.");
   grain(ctx);
 }
@@ -552,7 +572,9 @@ function sealScene(ctx, st) {
   mist(ctx, 430, .32, 43);
   hills(ctx, 512, ["#2a3560", "#1e2749", "#141c38"], 13);
   // sleeping giant centre-distance, arm across the valley
-  giant(ctx, 656, 646, .66, false, st.t);
+  giant(ctx, 672, 676, .78, false, st.t);
+  ctx.fillStyle = "rgba(92,72,110,.34)"; ctx.fillRect(430, 180, 640, 500);
+  mist(ctx, 330, .3, 45); mist(ctx, 520, .36, 46);
   // falls left with its seal beam
   smoothPoly(ctx, [[36, 720], [74, 300], [252, 248], [356, 340], [396, 720]], "#182040");
   smoothPoly(ctx, [[252, 248], [356, 340], [396, 720], [316, 720], [300, 360]], "#212a52");
@@ -567,7 +589,10 @@ function sealScene(ctx, st) {
   glow(ctx, 226, 656, 150, "rgba(120,220,255,.45)");
   ctx.fillStyle = "rgba(190,240,255,.45)"; ctx.beginPath(); ctx.ellipse(226, 672, 170, 30, 0, 0, 7); ctx.fill();
   pine(ctx, 118, 312, 84, "#0e1830"); pine(ctx, 330, 352, 66, "#0e1830");
-  lightBeam(ctx, 226, 238, 656, 430, "#37e0ff");
+  lightBeam(ctx, 226, 238, 678, 412, "#37e0ff");
+  glow(ctx, 678, 412, 74, "rgba(55,224,255,.5)");
+  ctx.fillStyle = "#d8f7ff"; ctx.beginPath(); ctx.arc(678, 412, 9, 0, 7); ctx.fill();
+  mist(ctx, 612, .38, 47);
   sealBeacon(ctx, 226, 238, "#37e0ff", true, st.t);
   // ruins + tower + lake glint right, seal beacons unlit ahead
   ctx.fillStyle = "#141c38";
@@ -640,16 +665,31 @@ function sailScene(ctx, st) {
     brush(ctx, 760 + rr(-spread, spread), y, rr(18, 84), rr(1.6, 4.4), rnd() > .4 ? "#ffc38a" : "#ffe9c9", rr(.18, .6));
   }
   for (let i = 0; i < 70; i++) brush(ctx, rr(0, 1280), rr(490, 708), rr(22, 90), 2, "#93a7d4", rr(.08, .22));
+  // palm mass behind the fingers, connecting them to the giant's arm
+  smoothPoly(ctx, [[952, 588], [966, 470], [1040, 408], [1150, 404], [1240, 462], [1268, 588]], "#22304f");
+  stoneSpeckle(ctx, 960, 410, 1260, 580, 60, 9911);
   // giant fingers breaking the surface, water streaming off
   for (const [fx, fh, fw] of [[1006, 138, 68], [1092, 192, 78], [1182, 118, 62]]) {
     const fg = ctx.createLinearGradient(fx, 560 - fh, fx, 580);
-    fg.addColorStop(0, "#46557c"); fg.addColorStop(1, "#1a2440");
-    smoothPoly(ctx, [[fx - fw / 2, 584], [fx - fw / 2 + 6, 584 - fh], [fx, 560 - fh], [fx + fw / 2 - 6, 584 - fh], [fx + fw / 2, 584]], fg);
-    ctx.strokeStyle = "rgba(255,196,120,.8)"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(fx - fw / 2 + 8, 578 - fh); ctx.quadraticCurveTo(fx, 556 - fh, fx + fw / 2 - 8, 578 - fh); ctx.stroke();
+    fg.addColorStop(0, "#54668f"); fg.addColorStop(.55, "#2e3c60"); fg.addColorStop(1, "#16203c");
+    // curved fingertip leaning toward viewer, knuckle bulge mid-shaft
+    smoothPoly(ctx, [[fx - fw / 2, 588], [fx - fw / 2 - 4, 584 - fh * .55], [fx - fw * .34, 584 - fh],
+      [fx + 4, 552 - fh], [fx + fw * .4, 578 - fh], [fx + fw / 2 + 3, 584 - fh * .5], [fx + fw / 2, 588]], fg);
+    stoneSpeckle(ctx, fx - fw / 2, 560 - fh, fx + fw / 2, 580, 34, fx * 3);
+    // knuckle creases
+    ctx.strokeStyle = "rgba(8,12,26,.62)"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    for (const ky of [.38, .68]) {
+      ctx.beginPath(); ctx.moveTo(fx - fw * .4, 584 - fh * ky);
+      ctx.quadraticCurveTo(fx, 574 - fh * ky, fx + fw * .4, 584 - fh * ky); ctx.stroke();
+    }
+    // moss cap on fingertip
+    _seed = fx * 7;
+    for (let i = 0; i < 8; i++) brush(ctx, fx + rr(-fw * .34, fw * .34), 566 - fh + rr(-4, 10), rr(8, 20), rr(3, 6), "#173d33", .55);
+    ctx.strokeStyle = "rgba(255,196,120,.45)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(fx - fw / 2 + 10, 576 - fh); ctx.quadraticCurveTo(fx - 6, 558 - fh, fx + 6, 560 - fh); ctx.stroke();
     _seed = fx;
     for (let i = 0; i < 9; i++) {
-      ctx.strokeStyle = `rgba(200,238,255,${rr(.35, .8)})`; ctx.lineWidth = rr(2, 4);
+      ctx.strokeStyle = `rgba(200,238,255,${rr(.18, .45)})`; ctx.lineWidth = rr(1.6, 3);
       const wx = fx + rr(-fw / 2, fw / 2);
       ctx.beginPath(); ctx.moveTo(wx, 584 - fh + rr(10, 60)); ctx.lineTo(wx + rr(-4, 4), 584 + rr(0, 26)); ctx.stroke();
     }
@@ -685,7 +725,21 @@ function sailScene(ctx, st) {
   ctx.fillStyle = "#e63946"; ctx.beginPath();
   ctx.moveTo(bx, by - 248); ctx.lineTo(bx + 52, by - 236); ctx.lineTo(bx, by - 224); ctx.fill();
   hero(ctx, bx - 44, by + 4, .96, st.t);
+  // sail + hero reflection shimmering on the lake
+  ctx.save(); ctx.globalAlpha = .3; ctx.translate(0, (by + 54) * 2); ctx.scale(1, -1);
+  ctx.fillStyle = "#f7c489"; ctx.beginPath();
+  ctx.moveTo(bx + 10, by - 242); ctx.quadraticCurveTo(bx + 172, by - 140, bx + 156, by - 10);
+  ctx.lineTo(bx + 10, by - 10); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#e63946"; ctx.beginPath(); ctx.ellipse(bx - 44, by - 44, 20, 48, 0, 0, 7); ctx.fill();
+  ctx.restore();
+  _seed = 515;
+  for (let i = 0; i < 26; i++) brush(ctx, bx + rr(-40, 190), by + rr(58, 92), rr(16, 52), 2.2, "#ffd9a0", rr(.2, .5));
   smoothPoly(ctx, [[bx - 158, by], [bx + 168, by], [bx + 112, by + 52], [bx - 102, by + 52]], "#241a3c");
+  // bow spray
+  ctx.strokeStyle = "rgba(230,248,255,.85)"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+  for (const [sx, sy, ex, ey] of [[168, 18, 214, -6], [162, 30, 226, 14], [150, 42, 210, 36]]) {
+    ctx.beginPath(); ctx.moveTo(bx + sx, by + sy); ctx.quadraticCurveTo(bx + sx + 26, by + sy - 16, bx + ex, by + ey); ctx.stroke();
+  }
   ctx.strokeStyle = "rgba(255,196,120,.9)"; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(bx - 158, by); ctx.lineTo(bx + 168, by); ctx.stroke();
   caps(ctx, "MIRROR LAKE", 44, 676, 17, "#ffe9c9");
@@ -705,24 +759,64 @@ function summitScene(ctx, st) {
   const face = giantFace(ctx, 252, 470, .92, st.t);
   mist(ctx, 640, .45, 97);
   // summit peak + gate centre-right, hero arriving
-  ctx.fillStyle = "#141c38";
-  ctx.beginPath(); ctx.moveTo(700, 760); ctx.lineTo(806, 392); ctx.lineTo(1064, 392); ctx.lineTo(1180, 760); ctx.fill();
-  const pg = ctx.createLinearGradient(806, 392, 1180, 760);
-  pg.addColorStop(0, "rgba(96,110,152,.55)"); pg.addColorStop(1, "rgba(10,16,34,0)");
-  ctx.fillStyle = pg;
-  ctx.beginPath(); ctx.moveTo(806, 392); ctx.lineTo(935, 392); ctx.lineTo(980, 760); ctx.lineTo(700, 760); ctx.fill();
-  ctx.fillStyle = "#232e54"; ctx.fillRect(806, 392, 258, 16);
+  const peak = [[700, 760], [752, 612], [724, 548], [790, 470], [768, 428], [806, 392],
+    [1064, 392], [1102, 452], [1076, 520], [1140, 610], [1180, 760]];
+  const pg0 = ctx.createLinearGradient(700, 392, 1180, 760);
+  pg0.addColorStop(0, "#35456e"); pg0.addColorStop(.5, "#1e2a4c"); pg0.addColorStop(1, "#0d152e");
+  ctx.beginPath(); peak.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.closePath(); ctx.fillStyle = pg0; ctx.fill();
+  // rock facet planes + dawn rim on the left ridge
+  const pfacet = (pts, fill) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+  pfacet([[806, 392], [935, 392], [900, 560], [790, 470], [768, 428]], "rgba(140,160,205,.30)");
+  pfacet([[935, 392], [1064, 392], [1102, 452], [1020, 590], [900, 560]], "rgba(70,88,132,.34)");
+  pfacet([[790, 470], [900, 560], [880, 760], [700, 760], [752, 612], [724, 548]], "rgba(24,34,58,.45)");
+  ctx.strokeStyle = "rgba(255,186,110,.85)"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(806, 392); ctx.lineTo(768, 428); ctx.lineTo(790, 470); ctx.lineTo(724, 548); ctx.lineTo(752, 612); ctx.stroke();
+  ctx.fillStyle = "#2a3860"; ctx.fillRect(806, 392, 258, 16);
+  ctx.fillStyle = "rgba(255,205,140,.8)"; ctx.fillRect(806, 392, 258, 3);
+  // switchback lantern path up the peak: the route, as terrain
+  const spath = [[880, 742], [1010, 676], [866, 612], [1004, 548], [884, 486], [935, 420]];
+  for (let i = 0; i < spath.length - 1; i++) {
+    ctx.strokeStyle = "rgba(6,8,22,.55)"; ctx.lineCap = "round"; ctx.lineWidth = 23 - i * 2;
+    ctx.beginPath(); ctx.moveTo(spath[i][0], spath[i][1] + 6); ctx.lineTo(spath[i+1][0], spath[i+1][1] + 6); ctx.stroke();
+    ctx.strokeStyle = i % 2 ? "#5e4a3c" : "#77604c"; ctx.lineWidth = 15 - i * 1.6;
+    ctx.beginPath(); ctx.moveTo(spath[i][0], spath[i][1]); ctx.lineTo(spath[i+1][0], spath[i+1][1]); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,212,150,.32)"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(spath[i][0], spath[i][1] - 5); ctx.lineTo(spath[i+1][0], spath[i+1][1] - 5); ctx.stroke();
+  }
+  spath.slice(0, -1).forEach(([x, y], i) => {
+    glow(ctx, x - 26, y - 26, 28, "rgba(255,190,80,.85)");
+    ctx.fillStyle = "#ffe9b0"; ctx.beginPath(); ctx.arc(x - 26, y - 26, 6, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#14102a"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x - 26, y); ctx.lineTo(x - 26, y - 24); ctx.stroke();
+  });
   stoneSpeckle(ctx, 730, 400, 1150, 740, 110, 1357);
   pine(ctx, 836, 420, 74, "#0c1830"); pine(ctx, 1032, 424, 60, "#0c1830");
-  glow(ctx, 935, 300, 140, "rgba(255,196,100,.65)");
-  ctx.strokeStyle = "#ffb703"; ctx.lineWidth = 13; ctx.lineCap = "round";
-  ctx.shadowColor = "#ffb703"; ctx.shadowBlur = 18;
-  ctx.beginPath(); ctx.moveTo(852, 394); ctx.lineTo(852, 258); ctx.moveTo(1018, 394); ctx.lineTo(1018, 258);
-  ctx.moveTo(818, 244); ctx.lineTo(1052, 244); ctx.moveTo(836, 292); ctx.lineTo(1034, 292); ctx.stroke();
-  ctx.shadowBlur = 0;
+  glow(ctx, 935, 300, 130, "rgba(255,196,100,.5)");
+  // stone gate: tapered pillars, timber beams, gold caps — built, not neon
+  for (const gx of [852, 1018]) {
+    const gg = ctx.createLinearGradient(gx - 16, 258, gx + 16, 394);
+    gg.addColorStop(0, "#54668f"); gg.addColorStop(1, "#1c294a");
+    smoothPoly(ctx, [[gx - 17, 398], [gx - 12, 262], [gx + 12, 262], [gx + 17, 398]], gg);
+    ctx.strokeStyle = "rgba(255,196,120,.8)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(gx - 13, 266); ctx.lineTo(gx - 16, 394); ctx.stroke();
+    stoneSpeckle(ctx, gx - 14, 266, gx + 14, 394, 16, gx);
+    ctx.fillStyle = "#c98f2e"; ctx.fillRect(gx - 15, 252, 30, 8);
+  }
+  ctx.save(); ctx.shadowColor = "rgba(255,183,3,.45)"; ctx.shadowBlur = 7;
+  ctx.fillStyle = "#8a5a34"; ctx.fillRect(814, 236, 242, 17);
+  ctx.fillStyle = "#a87444"; ctx.fillRect(814, 236, 242, 6);
+  ctx.fillStyle = "#d99a2b"; ctx.fillRect(814, 250, 242, 3);
+  ctx.fillStyle = "#7a4e2e"; ctx.fillRect(834, 288, 202, 13);
+  ctx.fillStyle = "#ffb703"; ctx.fillRect(834, 298, 202, 3);
+  ctx.restore();
+  // three seal beams converging on the gate from the valley below
+  lightBeam(ctx, 470, 620, 935, 258, "#37e0ff");
+  lightBeam(ctx, 640, 700, 935, 258, "#ffd23f");
+  lightBeam(ctx, 1210, 640, 935, 258, "#ff7ad9");
   lightBeam(ctx, 935, 244, 935, 60, "#ffd9a0");
   ctx.fillStyle = "rgba(6,4,20,.5)"; ctx.beginPath(); ctx.ellipse(935, 398, 46, 9, 0, 0, 7); ctx.fill();
-  hero(ctx, 935, 396, 1.12, st.t);
+  hero(ctx, 935, 398, 1.3, st.t);
   routeLights(ctx, [[560, 470], [660, 436], [760, 412], [830, 398]], st.t);
   hud(ctx, st, "The summit is yours.");
   caps(ctx, "THE GIANT WAKES — SUMMIT REACHED", 640, 676, 25, "#ffe9b0", "center");
