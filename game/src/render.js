@@ -243,9 +243,8 @@ function hud(ctx, st, task) {
     ctx.fillRect(-7, -7, 14, 14); ctx.restore();
   });
 }
-function miniMap(ctx, st) {
-  // small parchment map, bottom-right: route, landmarks, seals, you
-  const mx = 1052, my = 528, mw = 188, mh = 132;
+function miniMap(ctx, st, big) {
+  const mw = big ? 272 : 188, mh = big ? 190 : 132, mx = 1280 - mw - 28, my = 720 - mh - 28;
   ctx.save();
   ctx.fillStyle = "rgba(38,26,48,.72)"; ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 12); ctx.fill();
   ctx.strokeStyle = "rgba(255,200,130,.5)"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -260,7 +259,7 @@ function miniMap(ctx, st) {
   ctx.fillStyle = "#8d7bb5"; ctx.beginPath(); ctx.arc(px(1200), py(430), 7, 0, 7); ctx.fill();
   ctx.fillStyle = "#ff5964"; ctx.beginPath(); ctx.arc(px(st.px), py(st.py), 5, 0, 7); ctx.fill();
   ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.stroke();
-  caps(ctx, "VALLEY MAP", mx + mw / 2, my + 19, 12, "#ffe9c9", "center");
+  caps(ctx, "VALLEY MAP", mx + mw / 2, my + 19, big ? 16 : 12, "#ffe9c9", "center");
   ctx.restore();
 }
 function routeLights(ctx, pts, t) {
@@ -339,7 +338,7 @@ function debris(ctx, seed, n) {
   _seed = seed;
   for (let i = 0; i < n; i++) {
     const x = rr(60, 1220), y = rr(120, 640), s = rr(2, 7);
-    ctx.fillStyle = rnd() > .6 ? "rgba(255,205,140,.75)" : "rgba(16,24,44,.8)";
+    ctx.fillStyle = rnd() > .6 ? "rgba(255,205,140,.38)" : "rgba(16,24,44,.8)";
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s, y + s * .4); ctx.lineTo(x + s * .3, y + s); ctx.fill();
   }
   ctx.strokeStyle = "rgba(10,18,36,.85)"; ctx.lineWidth = 3; ctx.lineCap = "round";
@@ -478,18 +477,57 @@ function coverScene(ctx, st) {
   for (const [rx, rh] of [[318, 62], [356, 92], [394, 52]]) ctx.fillRect(rx, 662 - rh, 24, rh);
   // three seal beams converging on the giant's heart (off-frame right, implied)
   // route of ember lights integrated in the valley terrain, falls to tower
-  const cro = [[168, 652], [300, 624], [440, 648], [580, 618], [706, 642], [822, 616], [930, 640], [1040, 618]];
-  ctx.strokeStyle = "rgba(255,178,102,.28)"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.beginPath(); cro.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
-  routeLights(ctx, cro, st.t);
-  cro.forEach(([x, y]) => { glow(ctx, x, y, 20, "rgba(255,183,3,.55)"); ctx.fillStyle = "#ffe9b0"; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); });
+  // ROUTE AS TERRAIN: a winding dirt trail carved through the valley floor,
+  // from beneath the fingertip, past the ruins, up to the Ember tower.
+  // Tapered perspective path with stone edges + lantern posts, readable at
+  // thumbnail size because it is warm earth against dark valley, not a ribbon.
+  const trail = [[430, 736], [520, 688], [640, 700], [720, 656], [668, 620], [748, 588], [836, 596], [872, 560]];
+  const trailW = [58, 46, 38, 30, 24, 19, 15, 11];
+  // shadow gully under trail
+  for (let i = 0; i < trail.length - 1; i++) {
+    ctx.strokeStyle = "rgba(6,8,22,.55)"; ctx.lineCap = "round";
+    ctx.lineWidth = trailW[i] + 14;
+    ctx.beginPath(); ctx.moveTo(trail[i][0], trail[i][1] + 7); ctx.lineTo(trail[i+1][0], trail[i+1][1] + 7); ctx.stroke();
+  }
+  for (let i = 0; i < trail.length - 1; i++) {
+    const tg = ctx.createLinearGradient(trail[i][0], trail[i][1], trail[i+1][0], trail[i+1][1]);
+    tg.addColorStop(0, "#5e4030"); tg.addColorStop(1, "#96684a");
+    ctx.strokeStyle = tg; ctx.lineCap = "round"; ctx.lineWidth = trailW[i];
+    ctx.beginPath(); ctx.moveTo(trail[i][0], trail[i][1]); ctx.lineTo(trail[i+1][0], trail[i+1][1]); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,205,140,.38)"; ctx.lineWidth = Math.max(3, trailW[i] * .32);
+    ctx.beginPath(); ctx.moveTo(trail[i][0], trail[i][1] - trailW[i] * .18); ctx.lineTo(trail[i+1][0], trail[i+1][1] - trailW[i+1] * .18); ctx.stroke();
+  }
+  // stepping stones + grass tufts along trail edges (terrain integration)
+  _seed = 1212;
+  trail.forEach(([x, y], i) => {
+    for (let k = 0; k < 5; k++) {
+      const sx = x + rr(-trailW[i], trailW[i]), sy = y + rr(-8, 12);
+      ctx.fillStyle = rnd() > .5 ? "rgba(210,190,170,.5)" : "rgba(40,30,40,.55)";
+      ctx.beginPath(); ctx.ellipse(sx, sy, rr(4, 10), rr(2, 4), rr(0, 3), 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(46,90,70,.9)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
+      const gx = x + side * (trailW[i] / 2 + rr(2, 12)), gy = y + rr(-4, 10);
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx + rr(-6, 6), gy - rr(10, 20), gx + rr(-10, 10), gy - rr(14, 26)); ctx.stroke();
+    }
+  });
+  // lantern posts marking the route, larger toward viewer
+  trail.slice(1, -1).forEach(([x, y], i) => {
+    const h = 44 - i * 4, lx = x - trailW[i + 1] / 2 - 14;
+    ctx.strokeStyle = "#14102a"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(lx, y + 6); ctx.lineTo(lx, y - h); ctx.lineTo(lx + 14, y - h); ctx.stroke();
+    glow(ctx, lx + 16, y - h + 8, 30, "rgba(255,190,80,.8)");
+    ctx.fillStyle = "#ffe9b0"; ctx.beginPath(); ctx.arc(lx + 16, y - h + 8, 6.5, 0, 7); ctx.fill();
+  });
   // centre-valley landmark cluster in the gap between hand and face
   ctx.fillStyle = "#101830";
   for (const [rx, rh] of [[700, 58], [736, 88], [772, 48]]) ctx.fillRect(rx, 640 - rh, 24, rh);
-  ctx.beginPath(); ctx.moveTo(852, 648); ctx.lineTo(862, 556); ctx.lineTo(894, 556); ctx.lineTo(904, 648); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(846, 560); ctx.lineTo(878, 512); ctx.lineTo(910, 560); ctx.fill();
-  glow(ctx, 878, 588, 24, "rgba(255,190,80,.8)");
-  ctx.fillStyle = "#ffe9b0"; ctx.fillRect(872, 580, 12, 16);
+  ctx.beginPath(); ctx.moveTo(838, 660); ctx.lineTo(852, 520); ctx.lineTo(904, 520); ctx.lineTo(918, 660); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(828, 526); ctx.lineTo(878, 452); ctx.lineTo(928, 526); ctx.fill();
+  ctx.fillStyle = "#1b2447"; ctx.fillRect(848, 520, 60, 10);
+  glow(ctx, 878, 566, 40, "rgba(255,190,80,.85)");
+  ctx.fillStyle = "#ffe9b0"; ctx.fillRect(868, 554, 20, 26);
+  ctx.fillStyle = "#101830"; ctx.fillRect(876, 554, 4, 26); ctx.fillRect(868, 565, 20, 4);
   sealBeacon(ctx, 138, 492, "#37e0ff", true, st.t);
   sealBeacon(ctx, 368, 552, "#ffd23f", true, st.t);
   sealBeacon(ctx, 1006, 648, "#ff7ad9", true, st.t);
@@ -544,10 +582,32 @@ function sealScene(ctx, st) {
   ctx.fillStyle = "rgba(120,170,220,.5)"; ctx.beginPath(); ctx.ellipse(880, 676, 210, 30, 0, 0, 7); ctx.fill();
   sealBeacon(ctx, 880, 624, "#ff7ad9", false, st.t);
   // winding ember route across the valley floor
-  const route = [[430, 700], [520, 640], [640, 660], [770, 612], [880, 646], [990, 596], [1080, 624], [1180, 580]];
-  ctx.strokeStyle = "rgba(255,178,102,.3)"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.beginPath(); route.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
-  routeLights(ctx, route, st.t);
+  const route = [[300, 720], [430, 668], [560, 684], [660, 632], [790, 656], [880, 612], [990, 634], [1080, 590], [1180, 606]];
+  const routeW = [64, 52, 44, 36, 30, 25, 20, 16, 13];
+  for (let i = 0; i < route.length - 1; i++) {
+    ctx.strokeStyle = "rgba(6,8,22,.55)"; ctx.lineCap = "round"; ctx.lineWidth = routeW[i] + 16;
+    ctx.beginPath(); ctx.moveTo(route[i][0], route[i][1] + 8); ctx.lineTo(route[i+1][0], route[i+1][1] + 8); ctx.stroke();
+    const rg = ctx.createLinearGradient(route[i][0], route[i][1], route[i+1][0], route[i+1][1]);
+    rg.addColorStop(0, "#5e4030"); rg.addColorStop(1, "#a17450");
+    ctx.strokeStyle = rg; ctx.lineWidth = routeW[i];
+    ctx.beginPath(); ctx.moveTo(route[i][0], route[i][1]); ctx.lineTo(route[i+1][0], route[i+1][1]); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,212,150,.42)"; ctx.lineWidth = Math.max(3, routeW[i] * .3);
+    ctx.beginPath(); ctx.moveTo(route[i][0], route[i][1] - routeW[i] * .18); ctx.lineTo(route[i+1][0], route[i+1][1] - routeW[i+1] * .18); ctx.stroke();
+  }
+  _seed = 3434;
+  route.forEach(([x, y], i) => {
+    for (let k = 0; k < 6; k++) {
+      ctx.fillStyle = rnd() > .5 ? "rgba(215,195,175,.55)" : "rgba(40,30,40,.55)";
+      ctx.beginPath(); ctx.ellipse(x + rr(-routeW[i], routeW[i]), y + rr(-8, 14), rr(4, 11), rr(2, 4), rr(0, 3), 0, 7); ctx.fill();
+    }
+    if (i > 0 && i < route.length - 1) {
+      const h = 52 - i * 4, lx = x - routeW[i] / 2 - 16;
+      ctx.strokeStyle = "#14102a"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(lx, y + 8); ctx.lineTo(lx, y - h); ctx.lineTo(lx + 16, y - h); ctx.stroke();
+      glow(ctx, lx + 18, y - h + 9, 34, "rgba(255,190,80,.85)");
+      ctx.fillStyle = "#ffe9b0"; ctx.beginPath(); ctx.arc(lx + 18, y - h + 9, 7.5, 0, 7); ctx.fill();
+    }
+  });
   pineField(ctx, 600, 716, 80, "#0c142c", 53, 58);
   // foreground cliff + hero looking over his route (foot travel, scale cue)
   smoothPoly(ctx, [[-40, 760], [-20, 600], [150, 556], [330, 580], [430, 660], [470, 760]], "#0b1226");
@@ -556,10 +616,10 @@ function sealScene(ctx, st) {
   stoneSpeckle(ctx, 0, 560, 460, 740, 90, 2468);
   pine(ctx, 64, 612, 120, "#081020"); pine(ctx, 356, 622, 84, "#0a1226");
   ctx.fillStyle = "rgba(6,4,20,.5)"; ctx.beginPath(); ctx.ellipse(238, 584, 52, 10, 0, 0, 7); ctx.fill();
-  hero(ctx, 232, 582, 1.28, st.t);
+  hero(ctx, 232, 590, 1.55, st.t);
   caps(ctx, "SUNFALL FALLS", 44, 676, 17, "#ffe9c9");
   hud(ctx, st, "Light the three seals to wake the giant  (1/3)");
-  miniMap(ctx, st);
+  miniMap(ctx, st, true);
   debris(ctx, 707, 26);
   grain(ctx);
 }
