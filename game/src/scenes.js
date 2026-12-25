@@ -4,14 +4,57 @@
 // the vehicle, readable at 768px against the giant's dark jaw.
 function valleySailboat(ctx, t) {
   const bob = Math.sin(t / 800) * 2.5;
-  const lake = ctx.createLinearGradient(0, 656, 0, 724);
+  // Mirror Lake as part of the valley floor: an inlet channel runs in from
+  // the centre valley under the Ember tower and opens into the lake at the
+  // right edge, so the boat sits in connected water, not a floating pond.
+  const lake = ctx.createLinearGradient(0, 636, 0, 724);
   lake.addColorStop(0, "#2c6488"); lake.addColorStop(.5, "#1d4768"); lake.addColorStop(1, "#10263f");
-  ctx.fillStyle = lake; ctx.beginPath(); ctx.ellipse(1128, 694, 172, 34, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = "rgba(170,235,255,.55)"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.ellipse(1128, 694, 172, 34, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+  ctx.fillStyle = lake; ctx.beginPath();
+  ctx.moveTo(742, 724);
+  ctx.bezierCurveTo(820, 692, 884, 684, 952, 668);   // inlet under the tower
+  ctx.bezierCurveTo(1040, 648, 1160, 640, 1280, 636); // far shore to right edge
+  ctx.lineTo(1280, 724); ctx.closePath(); ctx.fill();
+  // dawn-lit far shoreline + wet-sand near shore where water meets terrain
+  ctx.strokeStyle = "rgba(255,196,130,.6)"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(760, 720);
+  ctx.bezierCurveTo(836, 690, 896, 682, 956, 666);
+  ctx.bezierCurveTo(1044, 646, 1162, 638, 1278, 634); ctx.stroke();
+  ctx.strokeStyle = "rgba(170,235,255,.35)"; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(820, 714);
+  ctx.bezierCurveTo(920, 688, 1080, 668, 1278, 660); ctx.stroke();
   _seed = 6060;
-  for (let i = 0; i < 16; i++)
-    brush(ctx, rr(990, 1266), rr(672, 714), rr(10, 30), 1.8, rnd() > .45 ? "#ffc38a" : "#aee6ff", rr(.14, .38));
+  for (let i = 0; i < 22; i++)
+    brush(ctx, rr(880, 1266), rr(662, 716), rr(10, 30), 1.8, rnd() > .45 ? "#ffc38a" : "#aee6ff", rr(.14, .38));
+  // reeds + shore stones rooting the waterline in the terrain
+  ctx.strokeStyle = "rgba(52,110,80,.95)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+  for (const gx of [812, 858, 1246]) for (let k = 0; k < 4; k++) {
+    const gy = gx > 1200 ? 648 : 700 - (gx - 812) * .35;
+    ctx.beginPath(); ctx.moveTo(gx + k * 7, gy + 16);
+    ctx.quadraticCurveTo(gx + k * 7 + rr(-5, 5), gy, gx + k * 7 + rr(-10, 10), gy - rr(12, 22)); ctx.stroke();
+  }
+  _seed = 6161;
+  for (let i = 0; i < 10; i++) {
+    ctx.fillStyle = rnd() > .5 ? "rgba(210,190,170,.5)" : "rgba(40,30,40,.55)";
+    ctx.beginPath(); ctx.ellipse(rr(780, 980), rr(676, 714), rr(4, 10), rr(2, 4), rr(0, 3), 0, 7); ctx.fill();
+  }
+  // timber dock from the tower shore out to the boat: the foot route and
+  // the sail route visibly connect here.
+  ctx.strokeStyle = "#14102a"; ctx.lineWidth = 5; ctx.lineCap = "round";
+  for (const [px, py] of [[928, 690], [972, 696], [1016, 700]]) {
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + 18); ctx.stroke();
+  }
+  for (let i = 0; i < 7; i++) {
+    const dx = 906 + i * 21, dy = 684 + i * 2.6;
+    ctx.save(); ctx.translate(dx, dy); ctx.rotate(.12);
+    ctx.fillStyle = i % 2 ? "#7a5a3c" : "#8d6b47";
+    ctx.beginPath(); ctx.roundRect(-9, -5, 19, 10, 3); ctx.fill();
+    ctx.strokeStyle = "rgba(16,12,28,.7)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+  }
+  glow(ctx, 918, 664, 30, "rgba(255,190,80,.8)");
+  ctx.strokeStyle = "#14102a"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(918, 686); ctx.lineTo(918, 666); ctx.stroke();
+  ctx.fillStyle = "#ffe9b0"; ctx.beginPath(); ctx.arc(918, 662, 6, 0, 7); ctx.fill();
   ctx.save(); ctx.translate(0, bob);
   ctx.strokeStyle = "rgba(220,245,255,.65)"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(1046, 690); ctx.quadraticCurveTo(990, 698, 946, 692); ctx.stroke();
@@ -40,6 +83,17 @@ function valleySailboat(ctx, t) {
   ctx.beginPath(); ctx.moveTo(1212, 678); ctx.lineTo(1212, 664); ctx.stroke();
   ctx.fillStyle = "#ffe9b0"; ctx.beginPath(); ctx.arc(1212, 660, 6.5, 0, 7); ctx.fill();
   ctx.restore();
+  // hull + sail reflection shimmering under the boat, tying it to the water
+  ctx.save(); ctx.globalAlpha = .22; ctx.translate(0, 1416 + bob); ctx.scale(1, -1);
+  ctx.fillStyle = "#f0b57e"; ctx.beginPath();
+  ctx.moveTo(1140, 592); ctx.quadraticCurveTo(1214, 634, 1204, 674);
+  ctx.lineTo(1140, 674); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(196,92,72,.9)"; ctx.beginPath();
+  ctx.moveTo(1124, 606); ctx.quadraticCurveTo(1066, 642, 1076, 674);
+  ctx.lineTo(1124, 674); ctx.closePath(); ctx.fill();
+  smoothPoly(ctx, [[1040, 678], [1224, 678], [1194, 708], [1070, 708]], "#3a2a55");
+  ctx.restore();
+  ctx.fillStyle = "rgba(16,38,63,.35)"; ctx.fillRect(1020, 706, 230, 18);
   _seed = 7070;
   for (let i = 0; i < 14; i++) brush(ctx, 1132 + rr(-70, 90), rr(708, 722), rr(12, 38), 2, "#ffd9a0", rr(.25, .55));
 }

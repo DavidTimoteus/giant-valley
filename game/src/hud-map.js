@@ -93,10 +93,14 @@ function trailSlabs(ctx, pts, widths, step) {
     }
   }
 }
-// The cover's carved stone map: a tilted rock slab rising from the valley
-// floor (not a HUD box) with the glowing route, seal diamonds, landmark
-// carvings and the summit peak, readable at 768px.
+// The cover's carved stone map: a small rock slab lying in the foreground
+// at bottom-left (not a billboard, not a HUD box) so the terrain route and
+// Ember tower stay fully visible. The slab art below is drawn in its own
+// 448..774 x 578..724 space and mapped by an affine tilt onto the valley
+// floor at roughly 155..415 x 620..724.
 function carvedMapSlab(ctx, t) {
+  ctx.save();
+  ctx.transform(0.798, 0, 0.068, 0.71, -252, 196);
   ctx.fillStyle = "rgba(4,6,20,.55)"; ctx.beginPath();
   ctx.ellipse(612, 714, 218, 24, 0, 0, 7); ctx.fill();
   const slab = [[478, 604], [560, 586], [668, 580], [744, 594], [774, 652], [760, 724], [448, 724], [452, 656]];
@@ -166,4 +170,5 @@ function carvedMapSlab(ctx, t) {
     ctx.quadraticCurveTo(gx + k * 7 + rr(-6, 6), 706, gx + k * 7 + rr(-12, 12), 694); ctx.stroke();
   }
   pine(ctx, 456, 736, 96, "#0a1226");
+  ctx.restore();
 }
